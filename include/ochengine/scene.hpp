@@ -16,28 +16,28 @@ struct Scene {
   Scene &operator=(const Scene &) = delete;
 
   virtual ~Scene() {
-    for (int i = 0; i < objects.getSize(); i++) {
-      delete objects.getValue(i);
+    for (int i = 0; i < objects.GetSize(); i++) {
+      delete objects.GetValue(i);
     }
   }
 
   void HandlePhysicsUpdates(float dt, IntegrationType method) {
-    for (int i = 0; i < objects.getSize(); i++) {
-      if (objects.getValue(i)->active) {
-        objects.getValue(i)->PhysicsUpdate(dt, method);
+    for (int i = 0; i < objects.GetSize(); i++) {
+      if (objects.GetValue(i)->active) {
+        objects.GetValue(i)->PhysicsUpdate(dt, method);
       }
     }
   }
 
   void HandleCollisions() {
-    for (int i = 0; i < objects.getSize(); i++) {
-      for (int j = i + 1; j < objects.getSize(); j++) {
-        if (!objects.getValue(i)->active || !objects.getValue(j)->active) {
+    for (int i = 0; i < objects.GetSize(); i++) {
+      for (int j = i + 1; j < objects.GetSize(); j++) {
+        if (!objects.GetValue(i)->active || !objects.GetValue(j)->active) {
           continue;
         }
 
-        Object *object1 = objects.getValue(i);
-        Object *object2 = objects.getValue(j);
+        Object *object1 = objects.GetValue(i);
+        Object *object2 = objects.GetValue(j);
         bool collision = false;
         bool swapped = false;
 
@@ -88,21 +88,21 @@ struct Scene {
     sf::RectangleShape rectShape;
     sf::CircleShape circleShape;
 
-    for (int i = 0; i < objects.getSize(); i++) {
-      if (!objects.getValue(i)->active) {
+    for (int i = 0; i < objects.GetSize(); i++) {
+      if (!objects.GetValue(i)->active) {
         continue;
       }
 
-      if (objects.getValue(i)->shape == ShapeType::Rectangle) {
-        const Rect *const rect = static_cast<const Rect *>(objects.getValue(i));
+      if (objects.GetValue(i)->shape == ShapeType::Rectangle) {
+        const Rect *const rect = static_cast<const Rect *>(objects.GetValue(i));
 
         rectShape.setSize(sf::Vector2f(rect->maxX - rect->minX, rect->maxY - rect->minY));
         rectShape.setPosition(rect->minX, rect->minY);
         rectShape.setFillColor(sf::Color::White);
 
         window.draw(rectShape);
-      } else if (objects.getValue(i)->shape == ShapeType::Circle) {
-        const Circle *const circle = static_cast<const Circle *>(objects.getValue(i));
+      } else if (objects.GetValue(i)->shape == ShapeType::Circle) {
+        const Circle *const circle = static_cast<const Circle *>(objects.GetValue(i));
 
         circleShape.setRadius(circle->radius);
         circleShape.setPosition(circle->posX - circle->radius, circle->posY - circle->radius);

@@ -65,14 +65,14 @@ struct BrickBreaker3DScene : Scene {
     cameraUpZ = -cameraForwardY;
 
     paddle = new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 325.0f, 550.0f, 475.0f, 570.0f);
-    objects.addValue(paddle);
+    objects.AddValue(paddle);
 
     ball = new Circle(1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 10.0f, 400.0f, 535.0f);
-    objects.addValue(ball);
+    objects.AddValue(ball);
 
-    objects.addValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -30.0f, 800.0f, 20.0f));
-    objects.addValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, -30.0f, 0.0f, 0.0f, 600.0f));
-    objects.addValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 800.0f, 0.0f, 830.0f, 600.0f));
+    objects.AddValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -30.0f, 800.0f, 20.0f));
+    objects.AddValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, -30.0f, 0.0f, 0.0f, 600.0f));
+    objects.AddValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 800.0f, 0.0f, 830.0f, 600.0f));
 
     ResetGame();
   }
@@ -195,7 +195,7 @@ struct BrickBreaker3DScene : Scene {
     window.clear(sf::Color(7, 10, 22));
 
     DrawBoard(window);
-    DrawBox(window, static_cast<Rect *>(objects.getValue(2)), 46.0f, sf::Color(52, 70, 108));
+    DrawBox(window, static_cast<Rect *>(objects.GetValue(2)), 46.0f, sf::Color(52, 70, 108));
     DrawBallShadow(window);
 
     DrawItem drawItems[42];
@@ -230,8 +230,8 @@ struct BrickBreaker3DScene : Scene {
       }
     }
 
-    DrawBox(window, static_cast<Rect *>(objects.getValue(3)), 46.0f, sf::Color(52, 70, 108));
-    DrawBox(window, static_cast<Rect *>(objects.getValue(4)), 46.0f, sf::Color(52, 70, 108));
+    DrawBox(window, static_cast<Rect *>(objects.GetValue(3)), 46.0f, sf::Color(52, 70, 108));
+    DrawBox(window, static_cast<Rect *>(objects.GetValue(4)), 46.0f, sf::Color(52, 70, 108));
     DrawForeground(window);
   }
 
@@ -286,7 +286,7 @@ private:
 
         if (bricks[index].object == nullptr) {
           bricks[index].object = new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, minX, minY, minX + 78.0f, minY + 22.0f);
-          objects.addValue(bricks[index].object);
+          objects.AddValue(bricks[index].object);
         } else {
           bricks[index].object->minX = minX;
           bricks[index].object->minY = minY;
@@ -482,7 +482,7 @@ private:
 
 int main() {
   Game game("Ochengine: Brick Breaker 3D", 1100, 720, 120);
-  game.scenes.addValue(new BrickBreaker3DScene());
+  game.scenes.AddValue(new BrickBreaker3DScene());
 
   game.ToggleWindow(true);
   game.window.setFramerateLimit(60);

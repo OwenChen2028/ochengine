@@ -37,14 +37,14 @@ struct BrickBreakerScene : Scene {
     }
 
     paddle = new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 325.0f, 550.0f, 475.0f, 570.0f);
-    objects.addValue(paddle);
+    objects.AddValue(paddle);
 
     ball = new Circle(1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 10.0f, 400.0f, 535.0f);
-    objects.addValue(ball);
+    objects.AddValue(ball);
 
-    objects.addValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -30.0f, 800.0f, 20.0f));
-    objects.addValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, -30.0f, 0.0f, 0.0f, 600.0f));
-    objects.addValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 800.0f, 0.0f, 830.0f, 600.0f));
+    objects.AddValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -30.0f, 800.0f, 20.0f));
+    objects.AddValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, -30.0f, 0.0f, 0.0f, 600.0f));
+    objects.AddValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 800.0f, 0.0f, 830.0f, 600.0f));
 
     ResetGame();
   }
@@ -238,7 +238,7 @@ private:
 
         if (bricks[index].object == nullptr) {
           bricks[index].object = new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, minX, minY, minX + 78.0f, minY + 22.0f);
-          objects.addValue(bricks[index].object);
+          objects.AddValue(bricks[index].object);
         } else {
           bricks[index].object->minX = minX;
           bricks[index].object->minY = minY;
@@ -311,7 +311,7 @@ private:
 
 int main() {
   Game game("Ochengine: Brick Breaker", 800, 600, 120);
-  game.scenes.addValue(new BrickBreakerScene());
+  game.scenes.AddValue(new BrickBreakerScene());
 
   game.ToggleWindow(true);
   game.window.setFramerateLimit(60);

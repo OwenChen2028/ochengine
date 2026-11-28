@@ -58,9 +58,9 @@ struct PongScene : Scene {
   }
 
   void HandleFixedUpdate(float) override {
-    Object *leftPaddle = objects.getValue(0);
-    Object *rightPaddle = objects.getValue(1);
-    Circle *ball = static_cast<Circle *>(objects.getValue(2));
+    Object *leftPaddle = objects.GetValue(0);
+    Object *rightPaddle = objects.GetValue(1);
+    Circle *ball = static_cast<Circle *>(objects.GetValue(2));
 
     paddleCollidingLastUpdate = paddleColliding;
     paddleColliding = false;
@@ -112,7 +112,7 @@ struct PongScene : Scene {
   }
 
   void OnCollisionStay(Collision &col) override {
-    Circle *ball = static_cast<Circle *>(objects.getValue(2));
+    Circle *ball = static_cast<Circle *>(objects.GetValue(2));
     Object *other = nullptr;
 
     if (col.object1 == ball) {
@@ -121,7 +121,7 @@ struct PongScene : Scene {
       other = col.object1;
     }
 
-    if (other != objects.getValue(0) && other != objects.getValue(1)) {
+    if (other != objects.GetValue(0) && other != objects.GetValue(1)) {
       return;
     }
 
@@ -145,7 +145,7 @@ struct PongScene : Scene {
 
 private:
   void LaunchBall() {
-    Circle *ball = static_cast<Circle *>(objects.getValue(2));
+    Circle *ball = static_cast<Circle *>(objects.GetValue(2));
 
     waitingForServe = false;
     ball->velocityX = serveDirection * 500.0f;
@@ -154,7 +154,7 @@ private:
   }
 
   void PrepareServe(float direction) {
-    Circle *ball = static_cast<Circle *>(objects.getValue(2));
+    Circle *ball = static_cast<Circle *>(objects.GetValue(2));
 
     waitingForServe = true;
     serveDirection = direction;
@@ -167,8 +167,8 @@ private:
   }
 
   void Reset() {
-    for (int i = 0; i < objects.getSize(); i++) {
-      delete objects.getValue(i);
+    for (int i = 0; i < objects.GetSize(); i++) {
+      delete objects.GetValue(i);
     }
     objects = Container<Object *>();
 
@@ -181,13 +181,13 @@ private:
     gameOver = false;
     verticalServeDirection = 1.0f;
 
-    objects.addValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 25.0f, 200.0f, 50.0f, 400.0f));   // left paddle
-    objects.addValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 750.0f, 200.0f, 775.0f, 400.0f)); // right paddle
+    objects.AddValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 25.0f, 200.0f, 50.0f, 400.0f));   // left paddle
+    objects.AddValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 750.0f, 200.0f, 775.0f, 400.0f)); // right paddle
 
-    objects.addValue(new Circle(1.0f, 1.0f, 500.0f, 100.0f, 0.0f, 25.0f, 400.0f, 300.0f)); // ball
+    objects.AddValue(new Circle(1.0f, 1.0f, 500.0f, 100.0f, 0.0f, 25.0f, 400.0f, 300.0f)); // ball
 
-    objects.addValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -50.0f, 800.0f, 0.0f));   // top boundary
-    objects.addValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 600.0f, 800.0f, 650.0f)); // bottom boundary
+    objects.AddValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -50.0f, 800.0f, 0.0f));   // top boundary
+    objects.AddValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 600.0f, 800.0f, 650.0f)); // bottom boundary
 
     PrepareServe(1.0f);
   }
@@ -229,7 +229,7 @@ private:
 
 int main() {
   Game game("Pong Demo", 800, 600);
-  game.scenes.addValue(new PongScene());
+  game.scenes.AddValue(new PongScene());
 
   game.ToggleWindow(true);
   game.window.setKeyRepeatEnabled(false);

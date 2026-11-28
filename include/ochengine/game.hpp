@@ -33,8 +33,8 @@ struct Game {
   Game &operator=(const Game &) = delete;
 
   ~Game() {
-    for (int i = 0; i < scenes.getSize(); i++) {
-      delete scenes.getValue(i);
+    for (int i = 0; i < scenes.GetSize(); i++) {
+      delete scenes.GetValue(i);
     }
   }
 
@@ -66,7 +66,7 @@ struct Game {
       return false;
     }
 
-    Scene *const scene = scenes.getValue(sceneId);
+    Scene *const scene = scenes.GetValue(sceneId);
     if (!scene) {
       return false;
     }

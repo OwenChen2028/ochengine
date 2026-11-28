@@ -44,7 +44,7 @@ template <typename T> struct Container {
     return *this;
   }
 
-  void addValue(T value) {
+  void AddValue(T value) {
     if (size == capacity) {
       const int newCapacity = capacity * 2;
       T *const newValues = new T[newCapacity];
@@ -63,15 +63,15 @@ template <typename T> struct Container {
     size++;
   }
 
-  void setValue(T value, int index) {
+  void SetValue(T value, int index) {
     if (index >= 0 && index < size) {
       values[index] = value;
     } else if (index == size) {
-      addValue(value);
+      AddValue(value);
     }
   }
 
-  T getValue(int index) const {
+  T GetValue(int index) const {
     if (index >= 0 && index < size) {
       return values[index];
     } else {
@@ -79,11 +79,11 @@ template <typename T> struct Container {
     }
   }
 
-  int getSize() const {
+  int GetSize() const {
     return size;
   }
 
-  int getCapacity() const {
+  int GetCapacity() const {
     return capacity;
   }
 };
