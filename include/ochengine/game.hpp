@@ -88,9 +88,9 @@ struct Game {
 
     sf::Clock clock;
 
-    float elapsedTime = 0.0f;
+    double elapsedTime = 0.0;
 
-    float accumulatedTime = 0.0f;
+    double accumulatedTime = 0.0;
     const float timeStep = 1.0f / updateFreq;
 
     while (elapsedTime < duration || duration == 0.0f) { // 0 for infinite duration
