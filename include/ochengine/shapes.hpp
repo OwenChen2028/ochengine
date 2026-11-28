@@ -23,6 +23,17 @@ struct Rect : Object {
         maxX(max.x),
         maxY(max.y) {}
 
+  Rect(
+      Vec2 min,
+      Vec2 max,
+      Vec2 velocity_,
+      float mass_ = 1.0f,
+      float restitution_ = 1.0f,
+      float gravityScale_ = 1.0f)
+      : Rect(min, max, mass_, restitution_, gravityScale_) {
+    velocity = velocity_;
+  }
+
   float GetCenterX() const override {
     return (minX + maxX) / 2;
   }
@@ -56,6 +67,17 @@ struct Circle : Object {
         radius(radius_),
         posX(center.x),
         posY(center.y) {}
+
+  Circle(
+      float radius_,
+      Vec2 center,
+      Vec2 velocity_,
+      float mass_ = 1.0f,
+      float restitution_ = 1.0f,
+      float gravityScale_ = 1.0f)
+      : Circle(radius_, center, mass_, restitution_, gravityScale_) {
+    velocity = velocity_;
+  }
 
   float GetCenterX() const override {
     return posX;

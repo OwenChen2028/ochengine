@@ -21,26 +21,14 @@ private:
     }
     objects = Container<Object *>();
 
-    auto *circle = new Circle(25.0f, {700.0f, 300.0f}, 2.0f);
-    circle->velocity = {100.0f, 0.0f};
-    objects.AddValue(circle);
-    circle = new Circle(25.0f, {350.0f, 260.0f}, 2.0f);
-    circle->velocity = {-100.0f, 0.0f};
-    objects.AddValue(circle);
+    objects.AddValue(new Circle(25.0f, {700.0f, 300.0f}, {100.0f, 0.0f}, 2.0f));
+    objects.AddValue(new Circle(25.0f, {350.0f, 260.0f}, {-100.0f, 0.0f}, 2.0f));
 
-    auto *rect = new Rect({430.0f, 20.0f}, {530.0f, 70.0f}, 2.5f);
-    rect->velocity = {100.0f, 0.0f};
-    objects.AddValue(rect);
-    rect = new Rect({60.0f, 470.0f}, {160.0f, 520.0f}, 2.5f);
-    rect->velocity = {-100.0f, 0.0f};
-    objects.AddValue(rect);
+    objects.AddValue(new Rect({430.0f, 20.0f}, {530.0f, 70.0f}, {100.0f, 0.0f}, 2.5f));
+    objects.AddValue(new Rect({60.0f, 470.0f}, {160.0f, 520.0f}, {-100.0f, 0.0f}, 2.5f));
 
-    rect = new Rect({230.0f, 10.0f}, {330.0f, 110.0f}, 5.0f);
-    rect->velocity = {100.0f, 0.0f};
-    objects.AddValue(rect);
-    circle = new Circle(50.0f, {510.0f, 280.0f}, 5.0f);
-    circle->velocity = {-100.0f, 0.0f};
-    objects.AddValue(circle);
+    objects.AddValue(new Rect({230.0f, 10.0f}, {330.0f, 110.0f}, {100.0f, 0.0f}, 5.0f));
+    objects.AddValue(new Circle(50.0f, {510.0f, 280.0f}, {-100.0f, 0.0f}, 5.0f));
 
     objects.AddValue(new Rect({0.0f, -10.0f}, {800.0f, 0.0f}, 0.0f));   // top boundary
     objects.AddValue(new Rect({0.0f, 600.0f}, {800.0f, 610.0f}, 0.0f)); // bottom boundary
