@@ -27,10 +27,11 @@ struct Object {
       ShapeType shape_,
       float mass_ = 1.0f,
       float restitution_ = 1.0f,
-      float gravityScale_ = 1.0f)
+      float gravityScale_ = 1.0f,
+      Vec2 velocity_ = {0.0f, 0.0f})
       : mass(mass_),
         restitution(restitution_),
-        velocity{0.0f, 0.0f},
+        velocity(velocity_),
         gravityScale(gravityScale_),
         shape(shape_),
         active(true),

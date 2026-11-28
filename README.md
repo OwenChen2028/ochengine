@@ -53,7 +53,8 @@ Here is a complete program with a falling ball and a floor:
 int main() {
   ochengine::Game game("Demo", 800, 600);
   auto *scene = new ochengine::Scene();
-  auto *ball = new ochengine::Circle(20.0f, {400.0f, 100.0f}, {100.0f, 0.0f});
+  auto *ball = new ochengine::Circle(20.0f, {400.0f, 100.0f});
+  ball->velocity = {100.0f, 0.0f};
   scene->gravity = 500.0f;
   scene->objects.AddValue(ball);
   scene->objects.AddValue(new ochengine::Rect({0.0f, 580.0f}, {800.0f, 600.0f}, 0.0f));
@@ -64,13 +65,13 @@ int main() {
 ```
 
 Create circles with a radius and center, or rectangles with their minimum and
-maximum corners. To give either shape an initial velocity, pass a `Vec2` after
-its geometry, as above. You can also change `velocity` afterward.
+maximum corners. The optional arguments are mass, restitution, gravity scale,
+and velocity, in that order. The first three default to 1, and velocity defaults
+to zero. You can also set velocity afterward, as above.
 
-The remaining optional arguments are mass, restitution, and gravity scale,
-which default to 1. Set the scene's `gravity` for downward acceleration. An
-object's `gravityScale` multiplies that acceleration; zero disables it.
-A mass of zero makes an object unaffected by forces.
+Set the scene's `gravity` for downward acceleration. An object's `gravityScale`
+multiplies that acceleration; zero disables it. A mass of zero makes an object
+unaffected by forces.
 
 The game owns the scenes you add, and each scene owns its objects, so you do not
 need to delete them yourself.
