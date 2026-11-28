@@ -24,22 +24,22 @@ struct Collision {
 };
 
 inline bool CheckRectRectCol(Collision *col) {
-  Rect *r1 = static_cast<Rect *>(col->object1);
-  Rect *r2 = static_cast<Rect *>(col->object2);
+  const Rect *const r1 = static_cast<const Rect *>(col->object1);
+  const Rect *const r2 = static_cast<const Rect *>(col->object2);
 
-  float dispX = r2->GetCenterX() - r1->GetCenterX();
-  float dispY = r2->GetCenterY() - r1->GetCenterY();
+  const float dispX = r2->GetCenterX() - r1->GetCenterX();
+  const float dispY = r2->GetCenterY() - r1->GetCenterY();
 
-  float r1EdgeX = r1->maxX - r1->minX;
-  float r2EdgeX = r2->maxX - r2->minX;
+  const float r1EdgeX = r1->maxX - r1->minX;
+  const float r2EdgeX = r2->maxX - r2->minX;
 
-  float overlapX = r1EdgeX / 2 + r2EdgeX / 2 - FindAbs(dispX);
+  const float overlapX = r1EdgeX / 2 + r2EdgeX / 2 - FindAbs(dispX);
 
   if (overlapX >= 0) {
-    float r1EdgeY = r1->maxY - r1->minY;
-    float r2EdgeY = r2->maxY - r2->minY;
+    const float r1EdgeY = r1->maxY - r1->minY;
+    const float r2EdgeY = r2->maxY - r2->minY;
 
-    float overlapY = r1EdgeY / 2 + r2EdgeY / 2 - FindAbs(dispY);
+    const float overlapY = r1EdgeY / 2 + r2EdgeY / 2 - FindAbs(dispY);
 
     if (overlapY >= 0) {
       if (overlapX < overlapY) {
@@ -64,21 +64,21 @@ inline bool CheckRectRectCol(Collision *col) {
 }
 
 inline bool CheckCircleCircleCol(Collision *col) {
-  Circle *c1 = static_cast<Circle *>(col->object1);
-  Circle *c2 = static_cast<Circle *>(col->object2);
+  const Circle *const c1 = static_cast<const Circle *>(col->object1);
+  const Circle *const c2 = static_cast<const Circle *>(col->object2);
 
-  float dispX = c2->posX - c1->posX;
-  float dispY = c2->posY - c1->posY;
+  const float dispX = c2->posX - c1->posX;
+  const float dispY = c2->posY - c1->posY;
 
-  float rSquared = FindSquare(c1->radius + c2->radius);
-  float dispSquared = FindSquare(dispX) + FindSquare(dispY);
+  const float rSquared = FindSquare(c1->radius + c2->radius);
+  const float dispSquared = FindSquare(dispX) + FindSquare(dispY);
 
   if (dispSquared > rSquared) {
     return false;
   }
 
   if (dispSquared != 0) {
-    float dispMagnitude = FindSqrt(dispSquared);
+    const float dispMagnitude = FindSqrt(dispSquared);
 
     col->normalX = dispX / dispMagnitude;
     col->normalY = dispY / dispMagnitude;
@@ -95,21 +95,21 @@ inline bool CheckCircleCircleCol(Collision *col) {
 }
 
 inline bool CheckRectCircleCol(Collision *col) {
-  Rect *r1 = static_cast<Rect *>(col->object1);
-  Circle *c2 = static_cast<Circle *>(col->object2);
+  const Rect *const r1 = static_cast<const Rect *>(col->object1);
+  const Circle *const c2 = static_cast<const Circle *>(col->object2);
 
-  float dispX = c2->posX - r1->GetCenterX();
-  float dispY = c2->posY - r1->GetCenterY();
+  const float dispX = c2->posX - r1->GetCenterX();
+  const float dispY = c2->posY - r1->GetCenterY();
 
-  float r1EdgeX = r1->maxX - r1->minX;
-  float r1EdgeY = r1->maxY - r1->minY;
+  const float r1EdgeX = r1->maxX - r1->minX;
+  const float r1EdgeY = r1->maxY - r1->minY;
 
-  float closestX = FindClamp(dispX, -1 * r1EdgeX / 2, r1EdgeX / 2);
-  float closestY = FindClamp(dispY, -1 * r1EdgeY / 2, r1EdgeY / 2);
+  const float closestX = FindClamp(dispX, -1 * r1EdgeX / 2, r1EdgeX / 2);
+  const float closestY = FindClamp(dispY, -1 * r1EdgeY / 2, r1EdgeY / 2);
 
   if (dispX == closestX && dispY == closestY) {
-    float distX = r1EdgeX / 2 - FindAbs(dispX);
-    float distY = r1EdgeY / 2 - FindAbs(dispY);
+    const float distX = r1EdgeX / 2 - FindAbs(dispX);
+    const float distY = r1EdgeY / 2 - FindAbs(dispY);
 
     if (distX < distY) {
       col->normalX = FindSign(dispX);
@@ -124,17 +124,17 @@ inline bool CheckRectCircleCol(Collision *col) {
     return true;
   }
 
-  float normalX = dispX - closestX;
-  float normalY = dispY - closestY;
+  const float normalX = dispX - closestX;
+  const float normalY = dispY - closestY;
 
-  float radius = c2->radius;
-  float normalSquared = FindSquare(normalX) + FindSquare(normalY);
+  const float radius = c2->radius;
+  const float normalSquared = FindSquare(normalX) + FindSquare(normalY);
 
   if (normalSquared > FindSquare(radius)) {
     return false;
   }
 
-  float normalMagnitude = FindSqrt(normalSquared);
+  const float normalMagnitude = FindSqrt(normalSquared);
 
   col->normalX = normalX / normalMagnitude;
   col->normalY = normalY / normalMagnitude;
@@ -144,9 +144,9 @@ inline bool CheckRectCircleCol(Collision *col) {
   return true;
 }
 
-inline void ResolveCollision(Collision *col) {
-  Object *object1 = col->object1;
-  Object *object2 = col->object2;
+inline void ResolveCollision(const Collision *col) {
+  Object *const object1 = col->object1;
+  Object *const object2 = col->object2;
 
   float tempInvMass1 = object1->invMass;
   float tempInvMass2 = object2->invMass;
@@ -161,21 +161,21 @@ inline void ResolveCollision(Collision *col) {
     }
   }
 
-  float relVelocityX = object2->velocityX - object1->velocityX;
-  float relVelocityY = object2->velocityY - object1->velocityY;
+  const float relVelocityX = object2->velocityX - object1->velocityX;
+  const float relVelocityY = object2->velocityY - object1->velocityY;
 
-  float normalX = col->normalX;
-  float normalY = col->normalY;
+  const float normalX = col->normalX;
+  const float normalY = col->normalY;
 
-  float normalVelocity = FindDot(relVelocityX, relVelocityY, normalX, normalY);
+  const float normalVelocity = FindDot(relVelocityX, relVelocityY, normalX, normalY);
 
   if (normalVelocity > 0) {
     return;
   }
 
-  float minRestitution = FindMin(object1->restitution, object2->restitution);
+  const float minRestitution = FindMin(object1->restitution, object2->restitution);
 
-  float impulseMagnitude = (-1 * (1 + minRestitution) * normalVelocity) / (tempInvMass1 + tempInvMass2);
+  const float impulseMagnitude = (-1 * (1 + minRestitution) * normalVelocity) / (tempInvMass1 + tempInvMass2);
 
   object1->velocityX -= tempInvMass1 * impulseMagnitude * normalX;
   object1->velocityY -= tempInvMass1 * impulseMagnitude * normalY;
@@ -184,9 +184,9 @@ inline void ResolveCollision(Collision *col) {
   object2->velocityY += tempInvMass2 * impulseMagnitude * normalY;
 }
 
-inline void CorrectPositions(Collision *col) {
-  Object *object1 = col->object1;
-  Object *object2 = col->object2;
+inline void CorrectPositions(const Collision *col) {
+  Object *const object1 = col->object1;
+  Object *const object2 = col->object2;
 
   float tempInvMass1 = object1->invMass;
   float tempInvMass2 = object2->invMass;
@@ -201,13 +201,13 @@ inline void CorrectPositions(Collision *col) {
     }
   }
 
-  float correctionFactor = 0.2f;
-  float correctionThreshold = 0.01f;
+  constexpr float correctionFactor = 0.2f;
+  constexpr float correctionThreshold = 0.01f;
 
-  float correctionMagnitude = correctionFactor * FindMax(col->penetration - correctionThreshold, 0.0f) / (tempInvMass1 + tempInvMass2);
+  const float correctionMagnitude = correctionFactor * FindMax(col->penetration - correctionThreshold, 0.0f) / (tempInvMass1 + tempInvMass2);
 
-  float correctionX = correctionMagnitude * col->normalX;
-  float correctionY = correctionMagnitude * col->normalY;
+  const float correctionX = correctionMagnitude * col->normalX;
+  const float correctionY = correctionMagnitude * col->normalY;
 
   object1->Move(-1 * tempInvMass1 * correctionX, -1 * tempInvMass1 * correctionY);
   object2->Move(tempInvMass2 * correctionX, tempInvMass2 * correctionY);

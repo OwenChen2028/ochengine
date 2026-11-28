@@ -17,9 +17,9 @@ struct Rect : Object {
     maxY = maxY_;
   }
 
-  float GetCenterX() override { return (minX + maxX) / 2; }
+  float GetCenterX() const override { return (minX + maxX) / 2; }
 
-  float GetCenterY() override { return (minY + maxY) / 2; }
+  float GetCenterY() const override { return (minY + maxY) / 2; }
 
   void Move(float dx, float dy) override {
     minX += dx;
@@ -43,9 +43,9 @@ struct Circle : Object {
     posY = posY_;
   }
 
-  float GetCenterX() override { return posX; }
+  float GetCenterX() const override { return posX; }
 
-  float GetCenterY() override { return posY; }
+  float GetCenterY() const override { return posY; }
 
   void Move(float dx, float dy) override {
     posX += dx;

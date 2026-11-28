@@ -46,8 +46,8 @@ struct Object {
 
   virtual ~Object() = default;
 
-  virtual float GetCenterX() = 0;
-  virtual float GetCenterY() = 0;
+  virtual float GetCenterX() const = 0;
+  virtual float GetCenterY() const = 0;
 
   virtual void Move(float dx, float dy) = 0;
 
@@ -60,11 +60,11 @@ struct Object {
 
       Move(velocityX * dt, velocityY * dt);
     } else if (method == IntegrationType::RK2) { // midpoint runge kutta 2
-      float accelX = invMass * forceX;
-      float accelY = invMass * forceY;
+      const float accelX = invMass * forceX;
+      const float accelY = invMass * forceY;
 
-      float midVelocityX = velocityX + accelX * dt / 2.0f;
-      float midVelocityY = velocityY + accelY * dt / 2.0f;
+      const float midVelocityX = velocityX + accelX * dt / 2.0f;
+      const float midVelocityY = velocityY + accelY * dt / 2.0f;
 
       Move(midVelocityX * dt, midVelocityY * dt);
 

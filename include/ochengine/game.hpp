@@ -58,7 +58,7 @@ struct Game {
       return false;
     }
 
-    Scene *scene = scenes.getValue(sceneId);
+    Scene *const scene = scenes.getValue(sceneId);
     if (!scene) {
       return false;
     }
@@ -83,10 +83,10 @@ struct Game {
     float elapsedTime = 0.0f;
 
     float accumulatedTime = 0.0f;
-    float timeStep = 1.0f / updateFreq;
+    const float timeStep = 1.0f / updateFreq;
 
     while (elapsedTime < duration || duration == 0.0f) { // 0 for infinite duration
-      sf::Time dt = clock.restart();
+      const sf::Time dt = clock.restart();
 
       sf::Event event;
 

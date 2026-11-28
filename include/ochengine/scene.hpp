@@ -39,7 +39,7 @@ struct Scene {
         bool swapped = false;
 
         if (object1->shape == ShapeType::Circle && object2->shape == ShapeType::Rectangle) {
-          Object *temp = object1;
+          Object *const temp = object1;
           object1 = object2;
           object2 = temp;
           swapped = true;
@@ -60,7 +60,7 @@ struct Scene {
           CorrectPositions(&col);
 
           if (swapped) {
-            Object *temp = col.object1;
+            Object *const temp = col.object1;
             col.object1 = col.object2;
             col.object2 = temp;
 
@@ -91,7 +91,7 @@ struct Scene {
       }
 
       if (objects.getValue(i)->shape == ShapeType::Rectangle) {
-        Rect *rect = static_cast<Rect *>(objects.getValue(i));
+        const Rect *const rect = static_cast<const Rect *>(objects.getValue(i));
 
         rectShape.setSize(sf::Vector2f(rect->maxX - rect->minX, rect->maxY - rect->minY));
         rectShape.setPosition(rect->minX, rect->minY);
@@ -99,7 +99,7 @@ struct Scene {
 
         window.draw(rectShape);
       } else if (objects.getValue(i)->shape == ShapeType::Circle) {
-        Circle *circle = static_cast<Circle *>(objects.getValue(i));
+        const Circle *const circle = static_cast<const Circle *>(objects.getValue(i));
 
         circleShape.setRadius(circle->radius);
         circleShape.setPosition(circle->posX - circle->radius, circle->posY - circle->radius);

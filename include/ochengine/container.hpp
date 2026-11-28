@@ -25,7 +25,7 @@ template <typename T> struct Container {
 
   Container &operator=(const Container &other) {
     if (this != &other) {
-      T *newValues = new T[other.capacity];
+      T *const newValues = new T[other.capacity];
 
       for (int i = 0; i < other.size; ++i) {
         newValues[i] = other.values[i];
@@ -43,8 +43,8 @@ template <typename T> struct Container {
 
   void addValue(T value) {
     if (size == capacity) {
-      int newCapacity = capacity * 2;
-      T *newValues = new T[newCapacity];
+      const int newCapacity = capacity * 2;
+      T *const newValues = new T[newCapacity];
 
       for (int i = 0; i < size; i++) {
         newValues[i] = values[i];
@@ -68,7 +68,7 @@ template <typename T> struct Container {
     }
   }
 
-  T getValue(int index) {
+  T getValue(int index) const {
     if (index >= 0 && index < size) {
       return values[index];
     } else {
@@ -76,7 +76,7 @@ template <typename T> struct Container {
     }
   }
 
-  int getSize() { return size; }
+  int getSize() const { return size; }
 
-  int getCapacity() { return capacity; }
+  int getCapacity() const { return capacity; }
 };
