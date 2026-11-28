@@ -53,8 +53,15 @@ struct Game {
     window.display();
   }
 
-  void PlayScene(int sceneId, float duration = 0.0f, IntegrationType method = IntegrationType::RK2, bool deterministic = true, bool waitForFocus = false) {
+  bool PlayScene(int sceneId, float duration = 0.0f, IntegrationType method = IntegrationType::RK2, bool deterministic = true, bool waitForFocus = false) {
+    if (updateFreq <= 0) {
+      return false;
+    }
+
     Scene *scene = scenes.getValue(sceneId);
+    if (!scene) {
+      return false;
+    }
 
     if (waitForFocus) {
       DrawObjects(scene);
@@ -119,5 +126,7 @@ struct Game {
 
       DrawObjects(scene);
     }
+
+    return true;
   }
 };
