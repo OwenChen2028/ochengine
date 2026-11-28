@@ -1,5 +1,7 @@
 #include "ochengine/game.hpp"
 
+using namespace ochengine;
+
 struct SimulationScene : Scene {
   SimulationScene() { Reset(); }
 

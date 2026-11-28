@@ -3,6 +3,8 @@
 #include "ochengine/scene.hpp"
 #include <SFML/Graphics.hpp>
 
+namespace ochengine {
+
 struct Game {
   sf::RenderWindow window;
 
@@ -15,16 +17,17 @@ struct Game {
 
   Container<Scene *> scenes;
 
-  Game(const char *windowName_, int windowWidth_, int windowHeight_, int updateFreq_ = 60, Container<Scene *> scenes_ = Container<Scene *>()) {
-    windowName = windowName_;
-
-    windowWidth = windowWidth_;
-    windowHeight = windowHeight_;
-
-    updateFreq = updateFreq_;
-
-    scenes = scenes_;
-  }
+  Game(
+      const char *windowName_,
+      int windowWidth_,
+      int windowHeight_,
+      int updateFreq_ = 60,
+      const Container<Scene *> &scenes_ = Container<Scene *>())
+      : windowName(windowName_),
+        windowWidth(windowWidth_),
+        windowHeight(windowHeight_),
+        updateFreq(updateFreq_),
+        scenes(scenes_) {}
 
   Game(const Game &) = delete;
   Game &operator=(const Game &) = delete;
@@ -53,7 +56,12 @@ struct Game {
     window.display();
   }
 
-  bool PlayScene(int sceneId, float duration = 0.0f, IntegrationType method = IntegrationType::RK2, bool deterministic = true, bool waitForFocus = false) {
+  bool PlayScene(
+      int sceneId,
+      float duration = 0.0f,
+      IntegrationType method = IntegrationType::RK2,
+      bool deterministic = true,
+      bool waitForFocus = false) {
     if (updateFreq <= 0) {
       return false;
     }
@@ -130,3 +138,5 @@ struct Game {
     return true;
   }
 };
+
+} // namespace ochengine

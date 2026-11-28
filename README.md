@@ -64,9 +64,14 @@ Add `include/` to your include path, then include either the complete engine:
 or only the headers needed by your program. The CMake target is
 `ochengine::ochengine` when the project is included with `add_subdirectory`.
 
-Derive from `Scene` and add an instance to `game.scenes`. `PlayScene` takes the
+All engine types and math helpers are in the `ochengine` namespace.
+
+Derive from `ochengine::Scene` and add an instance to `game.scenes`. `PlayScene` takes the
 scene's index. Objects go in the scene's `objects` container. `Game` owns its
 scenes, and `Scene` owns its objects.
+
+Inverse mass is computed by `Object::GetInvMass()` from the current `mass`; a
+mass of zero represents infinite mass and returns zero inverse mass.
 
 The available hooks are:
 

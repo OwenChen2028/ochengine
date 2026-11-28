@@ -1,6 +1,8 @@
 #include "ochengine/game.hpp"
 #include <SFML/Graphics.hpp>
 
+using namespace ochengine;
+
 struct Brick {
   Rect *object;
   sf::Color color;

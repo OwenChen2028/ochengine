@@ -1,5 +1,7 @@
 #include "ochengine/game.hpp"
 
+using namespace ochengine;
+
 struct PongScene : Scene {
   bool keyPressed[4];
   bool waitingForServe;

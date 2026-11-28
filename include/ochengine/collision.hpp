@@ -3,6 +3,8 @@
 #include "ochengine/math.hpp"
 #include "ochengine/shapes.hpp"
 
+namespace ochengine {
+
 struct Collision {
   Object *object1;
   Object *object2;
@@ -12,15 +14,12 @@ struct Collision {
 
   float penetration;
 
-  Collision(Object *object1_, Object *object2_) {
-    object1 = object1_;
-    object2 = object2_;
-
-    normalX = 0;
-    normalY = 0;
-
-    penetration = 0;
-  }
+  Collision(Object *object1_, Object *object2_)
+      : object1(object1_),
+        object2(object2_),
+        normalX(0.0f),
+        normalY(0.0f),
+        penetration(0.0f) {}
 };
 
 inline bool CheckRectRectCol(Collision *col) {
@@ -148,10 +147,10 @@ inline void ResolveCollision(const Collision *col) {
   Object *const object1 = col->object1;
   Object *const object2 = col->object2;
 
-  float tempInvMass1 = object1->invMass;
-  float tempInvMass2 = object2->invMass;
+  float tempInvMass1 = object1->GetInvMass();
+  float tempInvMass2 = object2->GetInvMass();
 
-  if (object1->invMass == 0 && object2->invMass == 0) { // two infinite mass objects collide
+  if (tempInvMass1 == 0 && tempInvMass2 == 0) { // two infinite mass objects collide
     if (object1->velocityX != 0 || object1->velocityY != 0) {
       tempInvMass1 = 1.0f;
     } else if (object2->velocityX != 0 || object2->velocityY != 0) {
@@ -175,7 +174,8 @@ inline void ResolveCollision(const Collision *col) {
 
   const float minRestitution = FindMin(object1->restitution, object2->restitution);
 
-  const float impulseMagnitude = (-1 * (1 + minRestitution) * normalVelocity) / (tempInvMass1 + tempInvMass2);
+  const float impulseMagnitude =
+      (-1 * (1 + minRestitution) * normalVelocity) / (tempInvMass1 + tempInvMass2);
 
   object1->velocityX -= tempInvMass1 * impulseMagnitude * normalX;
   object1->velocityY -= tempInvMass1 * impulseMagnitude * normalY;
@@ -188,10 +188,10 @@ inline void CorrectPositions(const Collision *col) {
   Object *const object1 = col->object1;
   Object *const object2 = col->object2;
 
-  float tempInvMass1 = object1->invMass;
-  float tempInvMass2 = object2->invMass;
+  float tempInvMass1 = object1->GetInvMass();
+  float tempInvMass2 = object2->GetInvMass();
 
-  if (object1->invMass == 0 && object2->invMass == 0) { // two infinite mass objects collide
+  if (tempInvMass1 == 0 && tempInvMass2 == 0) { // two infinite mass objects collide
     if (object1->velocityX != 0 || object1->velocityY != 0) {
       tempInvMass1 = 1.0f;
     } else if (object2->velocityX != 0 || object2->velocityY != 0) {
@@ -204,7 +204,9 @@ inline void CorrectPositions(const Collision *col) {
   constexpr float correctionFactor = 0.2f;
   constexpr float correctionThreshold = 0.01f;
 
-  const float correctionMagnitude = correctionFactor * FindMax(col->penetration - correctionThreshold, 0.0f) / (tempInvMass1 + tempInvMass2);
+  const float correctionMagnitude = correctionFactor *
+                                    FindMax(col->penetration - correctionThreshold, 0.0f) /
+                                    (tempInvMass1 + tempInvMass2);
 
   const float correctionX = correctionMagnitude * col->normalX;
   const float correctionY = correctionMagnitude * col->normalY;
@@ -212,3 +214,5 @@ inline void CorrectPositions(const Collision *col) {
   object1->Move(-1 * tempInvMass1 * correctionX, -1 * tempInvMass1 * correctionY);
   object2->Move(tempInvMass2 * correctionX, tempInvMass2 * correctionY);
 }
+
+} // namespace ochengine

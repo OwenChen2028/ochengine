@@ -1,23 +1,26 @@
 #pragma once
 
+namespace ochengine {
+
 template <typename T> struct Container {
   T *values;
 
   int size;
   int capacity;
 
-  Container() {
-    size = 0;
-    capacity = 10;
+  Container()
+      : values(new T[10]),
+        size(0),
+        capacity(10) {}
 
-    values = new T[capacity];
+  ~Container() {
+    delete[] values;
   }
 
-  ~Container() { delete[] values; }
-
-  Container(const Container &other) : size(other.size), capacity(other.capacity) {
-    values = new T[capacity];
-
+  Container(const Container &other)
+      : values(new T[other.capacity]),
+        size(other.size),
+        capacity(other.capacity) {
     for (int i = 0; i < size; i++) {
       values[i] = other.values[i];
     }
@@ -76,7 +79,13 @@ template <typename T> struct Container {
     }
   }
 
-  int getSize() const { return size; }
+  int getSize() const {
+    return size;
+  }
 
-  int getCapacity() const { return capacity; }
+  int getCapacity() const {
+    return capacity;
+  }
 };
+
+} // namespace ochengine

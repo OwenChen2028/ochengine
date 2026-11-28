@@ -4,10 +4,13 @@
 #include "ochengine/container.hpp"
 #include <SFML/Graphics.hpp>
 
+namespace ochengine {
+
 struct Scene {
   Container<Object *> objects; // todo: use diff data structure (e.g. quadtree)
 
-  Scene(Container<Object *> objects_ = Container<Object *>()) { objects = objects_; }
+  Scene(const Container<Object *> &objects_ = Container<Object *>())
+      : objects(objects_) {}
 
   Scene(const Scene &) = delete;
   Scene &operator=(const Scene &) = delete;
@@ -110,3 +113,5 @@ struct Scene {
     }
   }
 };
+
+} // namespace ochengine

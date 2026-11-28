@@ -1,12 +1,13 @@
 #pragma once
 
+namespace ochengine {
+
 enum class IntegrationType { Euler, RK2 };
 
 enum class ShapeType { Rectangle, Circle };
 
 struct Object {
   float mass;
-  float invMass;
 
   float restitution;
 
@@ -21,27 +22,25 @@ struct Object {
   float forceX;
   float forceY;
 
-  Object(float mass_, float restitution_, float velocityX_, float velocityY_, float gravity_, ShapeType shape_) {
-    mass = mass_;
+  Object(
+      float mass_,
+      float restitution_,
+      float velocityX_,
+      float velocityY_,
+      float gravity_,
+      ShapeType shape_)
+      : mass(mass_),
+        restitution(restitution_),
+        velocityX(velocityX_),
+        velocityY(velocityY_),
+        gravity(gravity_),
+        shape(shape_),
+        active(true),
+        forceX(0.0f),
+        forceY(0.0f) {}
 
-    if (mass != 0) {
-      invMass = 1 / mass;
-    } else {
-      invMass = 0; // infinite mass
-    }
-
-    restitution = restitution_;
-
-    velocityX = velocityX_;
-    velocityY = velocityY_;
-
-    gravity = gravity_;
-
-    shape = shape_;
-    active = true;
-
-    forceX = 0.0f;
-    forceY = 0.0f;
+  float GetInvMass() const {
+    return mass != 0.0f ? 1.0f / mass : 0.0f;
   }
 
   virtual ~Object() = default;
@@ -53,6 +52,8 @@ struct Object {
 
   void PhysicsUpdate(float dt, IntegrationType method) {
     forceY += mass * gravity;
+
+    const float invMass = GetInvMass();
 
     if (method == IntegrationType::Euler) { // symplectic euler
       velocityX += invMass * forceX * dt;
@@ -76,3 +77,5 @@ struct Object {
     forceY = 0.0f;
   }
 };
+
+} // namespace ochengine

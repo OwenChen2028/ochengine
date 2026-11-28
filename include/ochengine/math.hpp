@@ -1,20 +1,36 @@
 #pragma once
 
-static float FindSquare(float x) { return x * x; }
+namespace ochengine {
 
-static float FindDot(float x1, float y1, float x2, float y2) { return x1 * x2 + y1 * y2; }
+constexpr float FindSquare(float x) {
+  return x * x;
+}
 
-static float FindMin(float x, float y) { return (x < y) ? x : y; }
+constexpr float FindDot(float x1, float y1, float x2, float y2) {
+  return x1 * x2 + y1 * y2;
+}
 
-static float FindMax(float x, float y) { return (x > y) ? x : y; }
+constexpr float FindMin(float x, float y) {
+  return (x < y) ? x : y;
+}
 
-static float FindClamp(float x, float minX, float maxX) { return FindMax(minX, FindMin(x, maxX)); }
+constexpr float FindMax(float x, float y) {
+  return (x > y) ? x : y;
+}
 
-static float FindSign(float x) { return (x >= 0) ? 1.0f : -1.0f; }
+constexpr float FindClamp(float x, float minX, float maxX) {
+  return FindMax(minX, FindMin(x, maxX));
+}
 
-static float FindAbs(float x) { return (x >= 0) ? x : -x; }
+constexpr float FindSign(float x) {
+  return (x >= 0) ? 1.0f : -1.0f;
+}
 
-static float FindSqrt(float x) {
+constexpr float FindAbs(float x) {
+  return (x >= 0) ? x : -x;
+}
+
+inline float FindSqrt(float x) {
   if (x == 0 || x == 1) {
     return x;
   }
@@ -29,3 +45,5 @@ static float FindSqrt(float x) {
 
   return z;
 }
+
+} // namespace ochengine
