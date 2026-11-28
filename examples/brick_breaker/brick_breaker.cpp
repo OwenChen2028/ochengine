@@ -36,15 +36,15 @@ struct BrickBreakerScene : Scene {
       bricks[i].object = nullptr;
     }
 
-    paddle = new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 325.0f, 550.0f, 475.0f, 570.0f);
+    paddle = new Rect({325.0f, 550.0f}, {475.0f, 570.0f}, 0.0f);
     objects.AddValue(paddle);
 
-    ball = new Circle(1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 10.0f, 400.0f, 535.0f);
+    ball = new Circle(10.0f, {400.0f, 535.0f});
     objects.AddValue(ball);
 
-    objects.AddValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -30.0f, 800.0f, 20.0f));
-    objects.AddValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, -30.0f, 0.0f, 0.0f, 600.0f));
-    objects.AddValue(new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 800.0f, 0.0f, 830.0f, 600.0f));
+    objects.AddValue(new Rect({0.0f, -30.0f}, {800.0f, 20.0f}, 0.0f));
+    objects.AddValue(new Rect({-30.0f, 0.0f}, {0.0f, 600.0f}, 0.0f));
+    objects.AddValue(new Rect({800.0f, 0.0f}, {830.0f, 600.0f}, 0.0f));
 
     ResetGame();
   }
@@ -237,7 +237,7 @@ private:
         float minY = 70.0f + row * 32.0f;
 
         if (bricks[index].object == nullptr) {
-          bricks[index].object = new Rect(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, minX, minY, minX + 78.0f, minY + 22.0f);
+          bricks[index].object = new Rect({minX, minY}, {minX + 78.0f, minY + 22.0f}, 0.0f);
           objects.AddValue(bricks[index].object);
         } else {
           bricks[index].object->minX = minX;

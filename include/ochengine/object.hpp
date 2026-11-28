@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ochengine/vec2.hpp"
+
 namespace ochengine {
 
 enum class IntegrationType { Euler, RK2 };
@@ -23,16 +25,15 @@ struct Object {
   float forceY;
 
   Object(
-      float mass_,
-      float restitution_,
-      float velocityX_,
-      float velocityY_,
-      float gravity_,
-      ShapeType shape_)
+      ShapeType shape_,
+      float mass_ = 1.0f,
+      float restitution_ = 1.0f,
+      Vec2 velocity = {0.0f, 0.0f},
+      float gravity_ = 0.0f)
       : mass(mass_),
         restitution(restitution_),
-        velocityX(velocityX_),
-        velocityY(velocityY_),
+        velocityX(velocity.x),
+        velocityY(velocity.y),
         gravity(gravity_),
         shape(shape_),
         active(true),

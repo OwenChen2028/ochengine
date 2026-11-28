@@ -66,6 +66,20 @@ or only the headers needed by your program. The CMake target is
 
 All engine types and math helpers are in the `ochengine` namespace.
 
+Shape constructors take geometry first: `Circle(radius, center)` and
+`Rect(min, max)`. Positions, bounds, and initial velocities use `Vec2`.
+Optional trailing arguments are mass, restitution, velocity, and gravity;
+these default to 1, 1, zero velocity, and zero gravity.
+
+```cpp
+// A stationary wall with infinite mass.
+scene.objects.AddValue(new ochengine::Rect({0.0f, 0.0f}, {800.0f, 20.0f}, 0.0f));
+
+// A moving circle.
+scene.objects.AddValue(new ochengine::Circle(
+    25.0f, {700.0f, 300.0f}, 2.0f, 1.0f, {100.0f, 0.0f}, 500.0f));
+```
+
 Derive from `ochengine::Scene` and add an instance to `game.scenes`. `PlayScene` takes the
 scene's index. Objects go in the scene's `objects` container. `Game` owns its
 scenes, and `Scene` owns its objects.

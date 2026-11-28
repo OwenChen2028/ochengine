@@ -7,3 +7,4 @@
 #include "ochengine/object.hpp"
 #include "ochengine/scene.hpp"
 #include "ochengine/shapes.hpp"
+#include "ochengine/vec2.hpp"

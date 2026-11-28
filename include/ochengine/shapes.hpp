@@ -12,20 +12,17 @@ struct Rect : Object {
   float maxY;
 
   Rect(
-      float mass_,
-      float restitution_,
-      float velocityX_,
-      float velocityY_,
-      float gravity_,
-      float minX_,
-      float minY_,
-      float maxX_,
-      float maxY_)
-      : Object(mass_, restitution_, velocityX_, velocityY_, gravity_, ShapeType::Rectangle),
-        minX(minX_),
-        minY(minY_),
-        maxX(maxX_),
-        maxY(maxY_) {}
+      Vec2 min,
+      Vec2 max,
+      float mass_ = 1.0f,
+      float restitution_ = 1.0f,
+      Vec2 velocity = {0.0f, 0.0f},
+      float gravity_ = 0.0f)
+      : Object(ShapeType::Rectangle, mass_, restitution_, velocity, gravity_),
+        minX(min.x),
+        minY(min.y),
+        maxX(max.x),
+        maxY(max.y) {}
 
   float GetCenterX() const override {
     return (minX + maxX) / 2;
@@ -51,18 +48,16 @@ struct Circle : Object {
   float posY;
 
   Circle(
-      float mass_,
-      float restitution_,
-      float velocityX_,
-      float velocityY_,
-      float gravity_,
       float radius_,
-      float posX_,
-      float posY_)
-      : Object(mass_, restitution_, velocityX_, velocityY_, gravity_, ShapeType::Circle),
+      Vec2 center,
+      float mass_ = 1.0f,
+      float restitution_ = 1.0f,
+      Vec2 velocity = {0.0f, 0.0f},
+      float gravity_ = 0.0f)
+      : Object(ShapeType::Circle, mass_, restitution_, velocity, gravity_),
         radius(radius_),
-        posX(posX_),
-        posY(posY_) {}
+        posX(center.x),
+        posY(center.y) {}
 
   float GetCenterX() const override {
     return posX;
