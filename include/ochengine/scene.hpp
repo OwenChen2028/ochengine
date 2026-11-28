@@ -7,10 +7,13 @@
 namespace ochengine {
 
 struct Scene {
+  float gravity;
+
   Container<Object *> objects; // todo: use diff data structure (e.g. quadtree)
 
   Scene(const Container<Object *> &objects_ = Container<Object *>())
-      : objects(objects_) {}
+      : gravity(0.0f),
+        objects(objects_) {}
 
   Scene(const Scene &) = delete;
   Scene &operator=(const Scene &) = delete;
@@ -24,7 +27,7 @@ struct Scene {
   void HandlePhysicsUpdates(float dt, IntegrationType method) {
     for (int i = 0; i < objects.GetSize(); i++) {
       if (objects.GetValue(i)->active) {
-        objects.GetValue(i)->PhysicsUpdate(dt, method);
+        objects.GetValue(i)->PhysicsUpdate(dt, method, gravity);
       }
     }
   }

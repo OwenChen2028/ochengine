@@ -16,9 +16,8 @@ struct Rect : Object {
       Vec2 max,
       float mass_ = 1.0f,
       float restitution_ = 1.0f,
-      Vec2 velocity = {0.0f, 0.0f},
-      float gravity_ = 0.0f)
-      : Object(ShapeType::Rectangle, mass_, restitution_, velocity, gravity_),
+      float gravityScale_ = 1.0f)
+      : Object(ShapeType::Rectangle, mass_, restitution_, gravityScale_),
         minX(min.x),
         minY(min.y),
         maxX(max.x),
@@ -52,9 +51,8 @@ struct Circle : Object {
       Vec2 center,
       float mass_ = 1.0f,
       float restitution_ = 1.0f,
-      Vec2 velocity = {0.0f, 0.0f},
-      float gravity_ = 0.0f)
-      : Object(ShapeType::Circle, mass_, restitution_, velocity, gravity_),
+      float gravityScale_ = 1.0f)
+      : Object(ShapeType::Circle, mass_, restitution_, gravityScale_),
         radius(radius_),
         posX(center.x),
         posY(center.y) {}

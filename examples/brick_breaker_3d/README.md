@@ -6,13 +6,8 @@ height of the walls, bricks, paddle, and ball is only part of the drawing code.
 
 ## Build
 
-Requirements:
-
-- C++ compiler with C++11 support
-- CMake 3.16 or newer
-- SFML 2.5 or newer
-
-From this directory:
+You need a C++11 compiler, CMake 3.16 or newer, and SFML 2.5 or newer.
+Build and run the game from this directory:
 
 ```bash
 cmake -S . -B build
@@ -26,5 +21,8 @@ cmake --build build
 - Space: launch the ball
 - R: restart the game
 
+## Gameplay
+
 You start with three lives and 40 bricks. Clearing the board starts the next
-level with a faster launch speed.
+level with a faster launch speed. The window title shows the score, remaining
+lives, and current level.

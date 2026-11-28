@@ -1,16 +1,12 @@
 # Brick Breaker
 
-A brick-breaker game built with Ochengine. Build it from this directory.
+A brick-breaker game built with Ochengine. Clear the bricks with the ball while
+keeping it above the paddle.
 
 ## Build
 
-Requirements:
-
-- C++ compiler with C++11 support
-- CMake 3.16 or newer
-- SFML 2.5 or newer
-
-From this directory:
+You need a C++11 compiler, CMake 3.16 or newer, and SFML 2.5 or newer.
+Build and run the game from this directory:
 
 ```bash
 cmake -S . -B build

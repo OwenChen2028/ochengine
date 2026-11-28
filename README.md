@@ -1,8 +1,8 @@
 # Ochengine
 
-Ochengine is a small, header-only 2D physics engine written in C++11 without the
-standard library. It uses SFML for windows, input, and drawing. The container
-and math routines, including square root, are implemented in the engine.
+Ochengine is a small, header-only 2D physics engine written in C++11. It uses
+SFML for windows, input, and drawing, and implements its own containers and
+math routines without standard-library headers in the physics code.
 
 ## Features
 
@@ -13,29 +13,16 @@ and math routines, including square root, are implemented in the engine.
 
 ## Build
 
-Requirements:
-
-- C++ compiler with C++11 support
-- CMake 3.16 or newer
-- SFML 2.5 or newer
-
-On Ubuntu, SFML can be installed with `sudo apt install libsfml-dev`.
+You need a C++11 compiler, CMake 3.16 or newer, and SFML 2.5 or newer.
+On Ubuntu, install SFML with `sudo apt install libsfml-dev`, then build:
 
 ```bash
 cmake -S . -B build
 cmake --build build
 ```
 
-Pass `-DOCHENGINE_BUILD_EXAMPLES=OFF` to CMake to skip the examples.
-
-## Cleaning generated files
-
-Clean generated files and inactive example build directories with CMake's
-standard `clean` target:
-
-```bash
-cmake --build build --target clean
-```
+The build includes two demos. Pass `-DOCHENGINE_BUILD_EXAMPLES=OFF` to skip them.
+They are disabled by default when another project includes Ochengine.
 
 ## Examples
 
@@ -48,46 +35,47 @@ Press R to restart either demo. In Pong, W/S controls the left paddle, the arrow
 keys control the right paddle, and Space serves the ball. The first player to
 11 points wins. Close the window to quit.
 
-### Full games
-
-- [Brick Breaker](examples/brick_breaker/README.md)
-- [Brick Breaker 3D](examples/brick_breaker_3d/README.md)
+For larger examples, see [Brick Breaker](examples/brick_breaker/README.md) and
+[Brick Breaker 3D](examples/brick_breaker_3d/README.md). Each has its own build
+instructions.
 
 ## Use as a library
 
-Add `include/` to your include path, then include either the complete engine:
+In CMake, add Ochengine with `add_subdirectory` and link your target to
+`ochengine::ochengine`. You can also add `include/` to your compiler's include
+path and link SFML yourself. The engine's types are in the `ochengine` namespace.
+
+Here is a complete program with a falling ball and a floor:
 
 ```cpp
 #include <ochengine/ochengine.hpp>
+
+int main() {
+  ochengine::Game game("Demo", 800, 600);
+  auto *scene = new ochengine::Scene();
+  auto *ball = new ochengine::Circle(20.0f, {400.0f, 100.0f});
+  ball->velocity = {100.0f, 0.0f};
+  scene->gravity = 500.0f;
+  scene->objects.AddValue(ball);
+  scene->objects.AddValue(new ochengine::Rect({0.0f, 580.0f}, {800.0f, 600.0f}, 0.0f));
+  game.scenes.AddValue(scene);
+  game.ToggleWindow(true);
+  game.PlayScene(0);
+}
 ```
 
-or only the headers needed by your program. The CMake target is
-`ochengine::ochengine` when the project is included with `add_subdirectory`.
+Create circles with a radius and center, or rectangles with their minimum and
+maximum corners. Both constructors accept optional mass, restitution, and gravity
+scale values, which default to 1. Objects start at rest; set `velocity` to give
+them initial motion. Set the scene's `gravity` for downward acceleration, then adjust an
+object's `gravityScale` if needed. A scale of zero disables gravity for that
+object. A mass of zero makes an object unaffected by forces.
 
-All engine types and math helpers are in the `ochengine` namespace.
+The game owns the scenes you add, and each scene owns its objects, so you do not
+need to delete them yourself.
 
-Shape constructors take geometry first: `Circle(radius, center)` and
-`Rect(min, max)`. Positions, bounds, and initial velocities use `Vec2`.
-Optional trailing arguments are mass, restitution, velocity, and gravity;
-these default to 1, 1, zero velocity, and zero gravity.
-
-```cpp
-// A stationary wall with infinite mass.
-scene.objects.AddValue(new ochengine::Rect({0.0f, 0.0f}, {800.0f, 20.0f}, 0.0f));
-
-// A moving circle.
-scene.objects.AddValue(new ochengine::Circle(
-    25.0f, {700.0f, 300.0f}, 2.0f, 1.0f, {100.0f, 0.0f}, 500.0f));
-```
-
-Derive from `ochengine::Scene` and add an instance to `game.scenes`. `PlayScene` takes the
-scene's index. Objects go in the scene's `objects` container. `Game` owns its
-scenes, and `Scene` owns its objects.
-
-Inverse mass is computed by `Object::GetInvMass()` from the current `mass`; a
-mass of zero represents infinite mass and returns zero inverse mass.
-
-The available hooks are:
+To add input, game logic, or custom drawing, derive from `ochengine::Scene` and
+override the hooks you need:
 
 - `HandleEvent` for SFML input events
 - `HandleUpdates` once per frame
@@ -95,5 +83,5 @@ The available hooks are:
 - `OnCollisionStay` after a collision is resolved
 - `HandleDraw` for drawing the frame
 
-The default `HandleDraw` clears the window and draws every active object in
-white. An override replaces that behavior.
+Scenes draw active objects in white by default. Override `HandleDraw` to provide
+your own drawing code.

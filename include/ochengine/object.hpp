@@ -13,10 +13,9 @@ struct Object {
 
   float restitution;
 
-  float velocityX;
-  float velocityY;
+  Vec2 velocity;
 
-  float gravity;
+  float gravityScale;
 
   ShapeType shape;
   bool active;
@@ -28,13 +27,11 @@ struct Object {
       ShapeType shape_,
       float mass_ = 1.0f,
       float restitution_ = 1.0f,
-      Vec2 velocity = {0.0f, 0.0f},
-      float gravity_ = 0.0f)
+      float gravityScale_ = 1.0f)
       : mass(mass_),
         restitution(restitution_),
-        velocityX(velocity.x),
-        velocityY(velocity.y),
-        gravity(gravity_),
+        velocity{0.0f, 0.0f},
+        gravityScale(gravityScale_),
         shape(shape_),
         active(true),
         forceX(0.0f),
@@ -51,27 +48,27 @@ struct Object {
 
   virtual void Move(float dx, float dy) = 0;
 
-  void PhysicsUpdate(float dt, IntegrationType method) {
-    forceY += mass * gravity;
+  void PhysicsUpdate(float dt, IntegrationType method, float gravity = 0.0f) {
+    forceY += mass * gravity * gravityScale;
 
     const float invMass = GetInvMass();
 
     if (method == IntegrationType::Euler) { // symplectic euler
-      velocityX += invMass * forceX * dt;
-      velocityY += invMass * forceY * dt;
+      velocity.x += invMass * forceX * dt;
+      velocity.y += invMass * forceY * dt;
 
-      Move(velocityX * dt, velocityY * dt);
+      Move(velocity.x * dt, velocity.y * dt);
     } else if (method == IntegrationType::RK2) { // midpoint runge kutta 2
       const float accelX = invMass * forceX;
       const float accelY = invMass * forceY;
 
-      const float midVelocityX = velocityX + accelX * dt / 2.0f;
-      const float midVelocityY = velocityY + accelY * dt / 2.0f;
+      const float midVelocityX = velocity.x + accelX * dt / 2.0f;
+      const float midVelocityY = velocity.y + accelY * dt / 2.0f;
 
       Move(midVelocityX * dt, midVelocityY * dt);
 
-      velocityX += accelX * dt;
-      velocityY += accelY * dt;
+      velocity.x += accelX * dt;
+      velocity.y += accelY * dt;
     }
 
     forceX = 0.0f;

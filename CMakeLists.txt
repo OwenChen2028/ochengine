@@ -7,14 +7,11 @@ project(
     LANGUAGES CXX
 )
 
-option(OCHENGINE_BUILD_EXAMPLES "Build the Ochengine examples" ON)
-
-set_property(
-    DIRECTORY APPEND
-    PROPERTY ADDITIONAL_CLEAN_FILES
-        "${CMAKE_CURRENT_SOURCE_DIR}/examples/brick_breaker/build"
-        "${CMAKE_CURRENT_SOURCE_DIR}/examples/brick_breaker_3d/build"
-)
+set(OCHENGINE_BUILD_EXAMPLES_DEFAULT OFF)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(OCHENGINE_BUILD_EXAMPLES_DEFAULT ON)
+endif()
+option(OCHENGINE_BUILD_EXAMPLES "Build the Ochengine examples" ${OCHENGINE_BUILD_EXAMPLES_DEFAULT})
 
 find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
 
@@ -22,12 +19,7 @@ add_library(ochengine INTERFACE)
 add_library(ochengine::ochengine ALIAS ochengine)
 
 target_compile_features(ochengine INTERFACE cxx_std_11)
-target_include_directories(
-    ochengine
-    INTERFACE
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-        $<INSTALL_INTERFACE:include>
-)
+target_include_directories(ochengine INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_link_libraries(
     ochengine
     INTERFACE

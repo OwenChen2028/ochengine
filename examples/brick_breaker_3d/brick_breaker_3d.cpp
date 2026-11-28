@@ -15,7 +15,7 @@ struct ScreenPoint {
 };
 
 struct DrawItem {
-  Object *object;
+  const Object *object;
   sf::Color color;
   float height;
 };
@@ -47,27 +47,20 @@ struct BrickBreaker3DScene : Scene {
   float cameraUpY;
   float cameraUpZ;
 
-  BrickBreaker3DScene() {
-    paddle = nullptr;
-    ball = nullptr;
-
-    for (int i = 0; i < 40; i++) {
-      bricks[i].object = nullptr;
-    }
-
-    cameraY = 1050.0f;
-    cameraZ = 950.0f;
-
-    float cameraLength = FindSqrt(FindSquare(cameraY) + FindSquare(cameraZ));
+  BrickBreaker3DScene()
+      : paddle(new Rect({325.0f, 550.0f}, {475.0f, 570.0f}, 0.0f)),
+        ball(new Circle(10.0f, {400.0f, 535.0f})),
+        bricks{},
+        cameraY(1050.0f),
+        cameraZ(950.0f) {
+    const float cameraLength = FindSqrt(FindSquare(cameraY) + FindSquare(cameraZ));
     cameraForwardY = -cameraY / cameraLength;
     cameraForwardZ = -cameraZ / cameraLength;
     cameraUpY = cameraForwardZ;
     cameraUpZ = -cameraForwardY;
 
-    paddle = new Rect({325.0f, 550.0f}, {475.0f, 570.0f}, 0.0f);
     objects.AddValue(paddle);
 
-    ball = new Circle(10.0f, {400.0f, 535.0f});
     objects.AddValue(ball);
 
     objects.AddValue(new Rect({0.0f, -30.0f}, {800.0f, 20.0f}, 0.0f));
@@ -116,32 +109,30 @@ struct BrickBreaker3DScene : Scene {
 
       if (lives == 0) {
         gameOver = true;
-        ball->velocityX = 0.0f;
-        ball->velocityY = 0.0f;
+        ball->velocity = {0.0f, 0.0f};
       } else {
         PrepareServe();
       }
     }
 
-    paddle->velocityX = 0.0f;
+    paddle->velocity.x = 0.0f;
 
     if (leftPressed) {
-      paddle->velocityX -= 550.0f;
+      paddle->velocity.x -= 550.0f;
     }
 
     if (rightPressed) {
-      paddle->velocityX += 550.0f;
+      paddle->velocity.x += 550.0f;
     }
 
-    if (paddle->minX + paddle->velocityX * dt < 15.0f) {
-      paddle->velocityX = (15.0f - paddle->minX) / dt;
-    } else if (paddle->maxX + paddle->velocityX * dt > 785.0f) {
-      paddle->velocityX = (785.0f - paddle->maxX) / dt;
+    if (paddle->minX + paddle->velocity.x * dt < 15.0f) {
+      paddle->velocity.x = (15.0f - paddle->minX) / dt;
+    } else if (paddle->maxX + paddle->velocity.x * dt > 785.0f) {
+      paddle->velocity.x = (785.0f - paddle->maxX) / dt;
     }
 
     if (waitingForServe || gameOver) {
-      ball->velocityX = paddle->velocityX;
-      ball->velocityY = 0.0f;
+      ball->velocity = {paddle->velocity.x, 0.0f};
       ball->posX = paddle->GetCenterX();
       ball->posY = paddle->minY - ball->radius - 2.0f;
     }
@@ -162,12 +153,12 @@ struct BrickBreaker3DScene : Scene {
 
     if (other == paddle) {
       if (!paddleCollidingLastUpdate && !paddleColliding) {
-        ball->velocityX += paddle->velocityX * 0.2f;
+        ball->velocity.x += paddle->velocity.x * 0.2f;
 
-        if (ball->velocityX > 650.0f) {
-          ball->velocityX = 650.0f;
-        } else if (ball->velocityX < -650.0f) {
-          ball->velocityX = -650.0f;
+        if (ball->velocity.x > 650.0f) {
+          ball->velocity.x = 650.0f;
+        } else if (ball->velocity.x < -650.0f) {
+          ball->velocity.x = -650.0f;
         }
       }
 
@@ -195,7 +186,7 @@ struct BrickBreaker3DScene : Scene {
     window.clear(sf::Color(7, 10, 22));
 
     DrawBoard(window);
-    DrawBox(window, static_cast<Rect *>(objects.GetValue(2)), 46.0f, sf::Color(52, 70, 108));
+    DrawBox(window, static_cast<const Rect *>(objects.GetValue(2)), 46.0f, sf::Color(52, 70, 108));
     DrawBallShadow(window);
 
     DrawItem drawItems[42];
@@ -226,27 +217,27 @@ struct BrickBreaker3DScene : Scene {
       if (drawItems[i].object == ball) {
         DrawBall(window);
       } else {
-        DrawBox(window, static_cast<Rect *>(drawItems[i].object), drawItems[i].height, drawItems[i].color);
+        DrawBox(
+            window, static_cast<const Rect *>(drawItems[i].object), drawItems[i].height,
+            drawItems[i].color);
       }
     }
 
-    DrawBox(window, static_cast<Rect *>(objects.GetValue(3)), 46.0f, sf::Color(52, 70, 108));
-    DrawBox(window, static_cast<Rect *>(objects.GetValue(4)), 46.0f, sf::Color(52, 70, 108));
+    DrawBox(window, static_cast<const Rect *>(objects.GetValue(3)), 46.0f, sf::Color(52, 70, 108));
+    DrawBox(window, static_cast<const Rect *>(objects.GetValue(4)), 46.0f, sf::Color(52, 70, 108));
     DrawForeground(window);
   }
 
 private:
   void LaunchBall() {
     waitingForServe = false;
-    ball->velocityX = serveDirection * (180.0f + 20.0f * level);
-    ball->velocityY = -(400.0f + 30.0f * level);
+    ball->velocity = {serveDirection * (180.0f + 20.0f * level), -(400.0f + 30.0f * level)};
     serveDirection *= -1.0f;
   }
 
   void PrepareServe() {
     waitingForServe = true;
-    ball->velocityX = 0.0f;
-    ball->velocityY = 0.0f;
+    ball->velocity = {0.0f, 0.0f};
     ball->posX = paddle->GetCenterX();
     ball->posY = paddle->minY - ball->radius - 2.0f;
   }
@@ -268,8 +259,7 @@ private:
     paddle->maxX = 475.0f;
     paddle->minY = 550.0f;
     paddle->maxY = 570.0f;
-    paddle->velocityX = 0.0f;
-    paddle->velocityY = 0.0f;
+    paddle->velocity = {0.0f, 0.0f};
 
     SetupBricks();
     PrepareServe();
@@ -280,9 +270,9 @@ private:
 
     for (int row = 0; row < 5; row++) {
       for (int column = 0; column < 8; column++) {
-        int index = row * 8 + column;
-        float minX = 48.0f + column * 88.0f;
-        float minY = 70.0f + row * 32.0f;
+        const int index = row * 8 + column;
+        const float minX = 48.0f + column * 88.0f;
+        const float minY = 70.0f + row * 32.0f;
 
         if (bricks[index].object == nullptr) {
           bricks[index].object = new Rect({minX, minY}, {minX + 78.0f, minY + 22.0f}, 0.0f);
@@ -311,17 +301,17 @@ private:
     }
   }
 
-  ScreenPoint Project(float x, float y, float z) {
-    float relativeX = x - 400.0f;
-    float relativeY = y - 300.0f - cameraY;
-    float relativeZ = z - cameraZ;
+  ScreenPoint Project(float x, float y, float z) const {
+    const float relativeX = x - 400.0f;
+    const float relativeY = y - 300.0f - cameraY;
+    const float relativeZ = z - cameraZ;
 
     ScreenPoint point;
     point.depth = relativeY * cameraForwardY + relativeZ * cameraForwardZ;
 
-    float cameraX = relativeX;
-    float cameraUp = relativeY * cameraUpY + relativeZ * cameraUpZ;
-    float focalLength = 1050.0f;
+    const float cameraX = relativeX;
+    const float cameraUp = relativeY * cameraUpY + relativeZ * cameraUpZ;
+    constexpr float focalLength = 1050.0f;
 
     point.x = 550.0f + focalLength * cameraX / point.depth;
     point.y = 335.0f - focalLength * cameraUp / point.depth;
@@ -329,9 +319,19 @@ private:
     return point;
   }
 
-  sf::Color Shade(sf::Color color, int numerator, int denominator) { return sf::Color(color.r * numerator / denominator, color.g * numerator / denominator, color.b * numerator / denominator); }
+  sf::Color Shade(sf::Color color, int numerator, int denominator) const {
+    return sf::Color(
+        color.r * numerator / denominator, color.g * numerator / denominator,
+        color.b * numerator / denominator);
+  }
 
-  void DrawQuad(sf::RenderWindow &window, ScreenPoint point1, ScreenPoint point2, ScreenPoint point3, ScreenPoint point4, sf::Color color) {
+  void DrawQuad(
+      sf::RenderWindow &window,
+      ScreenPoint point1,
+      ScreenPoint point2,
+      ScreenPoint point3,
+      ScreenPoint point4,
+      sf::Color color) const {
     sf::ConvexShape shape;
     shape.setPointCount(4);
     shape.setPoint(0, sf::Vector2f(point1.x, point1.y));
@@ -342,9 +342,10 @@ private:
     window.draw(shape);
   }
 
-  void DrawLine(sf::RenderWindow &window, float x1, float y1, float x2, float y2, sf::Color color) {
-    ScreenPoint point1 = Project(x1, y1, 1.0f);
-    ScreenPoint point2 = Project(x2, y2, 1.0f);
+  void DrawLine(sf::RenderWindow &window, float x1, float y1, float x2, float y2, sf::Color color)
+      const {
+    const ScreenPoint point1 = Project(x1, y1, 1.0f);
+    const ScreenPoint point2 = Project(x2, y2, 1.0f);
 
     sf::Vertex line[2];
     line[0] = sf::Vertex(sf::Vector2f(point1.x, point1.y), color);
@@ -352,9 +353,13 @@ private:
     window.draw(line, 2, sf::Lines);
   }
 
-  void DrawBoard(sf::RenderWindow &window) {
-    DrawQuad(window, Project(-45.0f, -35.0f, -12.0f), Project(845.0f, -35.0f, -12.0f), Project(845.0f, 635.0f, -12.0f), Project(-45.0f, 635.0f, -12.0f), sf::Color(20, 28, 48));
-    DrawQuad(window, Project(0.0f, 0.0f, 0.0f), Project(800.0f, 0.0f, 0.0f), Project(800.0f, 615.0f, 0.0f), Project(0.0f, 615.0f, 0.0f), sf::Color(20, 47, 74));
+  void DrawBoard(sf::RenderWindow &window) const {
+    DrawQuad(
+        window, Project(-45.0f, -35.0f, -12.0f), Project(845.0f, -35.0f, -12.0f),
+        Project(845.0f, 635.0f, -12.0f), Project(-45.0f, 635.0f, -12.0f), sf::Color(20, 28, 48));
+    DrawQuad(
+        window, Project(0.0f, 0.0f, 0.0f), Project(800.0f, 0.0f, 0.0f),
+        Project(800.0f, 615.0f, 0.0f), Project(0.0f, 615.0f, 0.0f), sf::Color(20, 47, 74));
 
     for (int x = 100; x < 800; x += 100) {
       DrawLine(window, x, 20.0f, x, 615.0f, sf::Color(27, 61, 91));
@@ -365,21 +370,24 @@ private:
     }
   }
 
-  void DrawBox(sf::RenderWindow &window, Rect *rect, float height, sf::Color color) {
-    ScreenPoint bottomNearLeft = Project(rect->minX, rect->maxY, 0.0f);
-    ScreenPoint bottomNearRight = Project(rect->maxX, rect->maxY, 0.0f);
-    ScreenPoint topNearLeft = Project(rect->minX, rect->maxY, height);
-    ScreenPoint topNearRight = Project(rect->maxX, rect->maxY, height);
+  void
+  DrawBox(sf::RenderWindow &window, const Rect *const rect, float height, sf::Color color) const {
+    const ScreenPoint bottomNearLeft = Project(rect->minX, rect->maxY, 0.0f);
+    const ScreenPoint bottomNearRight = Project(rect->maxX, rect->maxY, 0.0f);
+    const ScreenPoint topNearLeft = Project(rect->minX, rect->maxY, height);
+    const ScreenPoint topNearRight = Project(rect->maxX, rect->maxY, height);
 
-    ScreenPoint bottomFarLeft = Project(rect->minX, rect->minY, 0.0f);
-    ScreenPoint bottomFarRight = Project(rect->maxX, rect->minY, 0.0f);
-    ScreenPoint topFarLeft = Project(rect->minX, rect->minY, height);
-    ScreenPoint topFarRight = Project(rect->maxX, rect->minY, height);
+    const ScreenPoint bottomFarLeft = Project(rect->minX, rect->minY, 0.0f);
+    const ScreenPoint bottomFarRight = Project(rect->maxX, rect->minY, 0.0f);
+    const ScreenPoint topFarLeft = Project(rect->minX, rect->minY, height);
+    const ScreenPoint topFarRight = Project(rect->maxX, rect->minY, height);
 
-    DrawQuad(window, bottomNearLeft, bottomNearRight, topNearRight, topNearLeft, Shade(color, 2, 5));
+    DrawQuad(
+        window, bottomNearLeft, bottomNearRight, topNearRight, topNearLeft, Shade(color, 2, 5));
 
     if (rect->GetCenterX() < 400.0f) {
-      DrawQuad(window, bottomNearRight, bottomFarRight, topFarRight, topNearRight, Shade(color, 3, 5));
+      DrawQuad(
+          window, bottomNearRight, bottomFarRight, topFarRight, topNearRight, Shade(color, 3, 5));
     } else {
       DrawQuad(window, bottomFarLeft, bottomNearLeft, topNearLeft, topFarLeft, Shade(color, 3, 5));
     }
@@ -387,9 +395,9 @@ private:
     DrawQuad(window, topFarLeft, topFarRight, topNearRight, topNearLeft, color);
   }
 
-  void DrawBallShadow(sf::RenderWindow &window) {
-    ScreenPoint point = Project(ball->posX + 5.0f, ball->posY + 7.0f, 1.0f);
-    float radius = 1050.0f * 13.0f / point.depth;
+  void DrawBallShadow(sf::RenderWindow &window) const {
+    const ScreenPoint point = Project(ball->posX + 5.0f, ball->posY + 7.0f, 1.0f);
+    const float radius = 1050.0f * 13.0f / point.depth;
 
     sf::CircleShape shadow(radius, 32);
     shadow.setOrigin(radius, radius);
@@ -399,9 +407,9 @@ private:
     window.draw(shadow);
   }
 
-  void DrawBall(sf::RenderWindow &window) {
-    ScreenPoint point = Project(ball->posX, ball->posY, 13.0f);
-    float radius = 1050.0f * 13.0f / point.depth;
+  void DrawBall(sf::RenderWindow &window) const {
+    const ScreenPoint point = Project(ball->posX, ball->posY, 13.0f);
+    const float radius = 1050.0f * 13.0f / point.depth;
 
     sf::CircleShape ballShape(radius, 40);
     ballShape.setOrigin(radius, radius);
@@ -418,9 +426,9 @@ private:
     window.draw(highlight);
   }
 
-  void SortDrawItems(DrawItem *drawItems, int drawItemCount) {
+  void SortDrawItems(DrawItem *drawItems, int drawItemCount) const {
     for (int i = 1; i < drawItemCount; i++) {
-      DrawItem current = drawItems[i];
+      const DrawItem current = drawItems[i];
       int j = i - 1;
 
       while (j >= 0 && drawItems[j].object->GetCenterY() > current.object->GetCenterY()) {
@@ -432,9 +440,9 @@ private:
     }
   }
 
-  void DrawForeground(sf::RenderWindow &window) {
-    ScreenPoint left = Project(0.0f, 615.0f, 0.0f);
-    ScreenPoint right = Project(800.0f, 615.0f, 0.0f);
+  void DrawForeground(sf::RenderWindow &window) const {
+    const ScreenPoint left = Project(0.0f, 615.0f, 0.0f);
+    const ScreenPoint right = Project(800.0f, 615.0f, 0.0f);
 
     sf::Vertex line[2];
     line[0] = sf::Vertex(sf::Vector2f(left.x, left.y), sf::Color(75, 105, 145));
@@ -442,7 +450,7 @@ private:
     window.draw(line, 2, sf::Lines);
   }
 
-  sf::String ToString(int value) {
+  sf::String ToString(int value) const {
     char string[11];
     int size = 0;
 
@@ -453,7 +461,7 @@ private:
     } while (value > 0);
 
     for (int i = 0; i < size / 2; i++) {
-      char temp = string[i];
+      const char temp = string[i];
       string[i] = string[size - i - 1];
       string[size - i - 1] = temp;
     }
@@ -462,7 +470,7 @@ private:
     return string;
   }
 
-  void UpdateTitle(sf::RenderWindow &window) {
+  void UpdateTitle(sf::RenderWindow &window) const {
     sf::String title = "Brick Breaker 3D | Score: ";
     title += ToString(score);
     title += " | Lives: ";

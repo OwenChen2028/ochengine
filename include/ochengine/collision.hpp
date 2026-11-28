@@ -151,17 +151,17 @@ inline void ResolveCollision(const Collision *col) {
   float tempInvMass2 = object2->GetInvMass();
 
   if (tempInvMass1 == 0 && tempInvMass2 == 0) { // two infinite mass objects collide
-    if (object1->velocityX != 0 || object1->velocityY != 0) {
+    if (object1->velocity.x != 0 || object1->velocity.y != 0) {
       tempInvMass1 = 1.0f;
-    } else if (object2->velocityX != 0 || object2->velocityY != 0) {
+    } else if (object2->velocity.x != 0 || object2->velocity.y != 0) {
       tempInvMass2 = 1.0f;
     } else {
       return;
     }
   }
 
-  const float relVelocityX = object2->velocityX - object1->velocityX;
-  const float relVelocityY = object2->velocityY - object1->velocityY;
+  const float relVelocityX = object2->velocity.x - object1->velocity.x;
+  const float relVelocityY = object2->velocity.y - object1->velocity.y;
 
   const float normalX = col->normalX;
   const float normalY = col->normalY;
@@ -177,11 +177,11 @@ inline void ResolveCollision(const Collision *col) {
   const float impulseMagnitude =
       (-1 * (1 + minRestitution) * normalVelocity) / (tempInvMass1 + tempInvMass2);
 
-  object1->velocityX -= tempInvMass1 * impulseMagnitude * normalX;
-  object1->velocityY -= tempInvMass1 * impulseMagnitude * normalY;
+  object1->velocity.x -= tempInvMass1 * impulseMagnitude * normalX;
+  object1->velocity.y -= tempInvMass1 * impulseMagnitude * normalY;
 
-  object2->velocityX += tempInvMass2 * impulseMagnitude * normalX;
-  object2->velocityY += tempInvMass2 * impulseMagnitude * normalY;
+  object2->velocity.x += tempInvMass2 * impulseMagnitude * normalX;
+  object2->velocity.y += tempInvMass2 * impulseMagnitude * normalY;
 }
 
 inline void CorrectPositions(const Collision *col) {
@@ -192,9 +192,9 @@ inline void CorrectPositions(const Collision *col) {
   float tempInvMass2 = object2->GetInvMass();
 
   if (tempInvMass1 == 0 && tempInvMass2 == 0) { // two infinite mass objects collide
-    if (object1->velocityX != 0 || object1->velocityY != 0) {
+    if (object1->velocity.x != 0 || object1->velocity.y != 0) {
       tempInvMass1 = 1.0f;
-    } else if (object2->velocityX != 0 || object2->velocityY != 0) {
+    } else if (object2->velocity.x != 0 || object2->velocity.y != 0) {
       tempInvMass2 = 1.0f;
     } else {
       return;

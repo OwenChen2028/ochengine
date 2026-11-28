@@ -16,8 +16,8 @@ struct PongScene : Scene {
   float serveDirection;
   float verticalServeDirection;
 
-  PongScene() {
-    paddleSpeed = 500.0f;
+  PongScene()
+      : paddleSpeed(500.0f) {
     Reset();
   }
 
@@ -58,9 +58,9 @@ struct PongScene : Scene {
   }
 
   void HandleFixedUpdate(float) override {
-    Object *leftPaddle = objects.GetValue(0);
-    Object *rightPaddle = objects.GetValue(1);
-    Circle *ball = static_cast<Circle *>(objects.GetValue(2));
+    Object *const leftPaddle = objects.GetValue(0);
+    Object *const rightPaddle = objects.GetValue(1);
+    Circle *const ball = static_cast<Circle *>(objects.GetValue(2));
 
     paddleCollidingLastUpdate = paddleColliding;
     paddleColliding = false;
@@ -78,41 +78,43 @@ struct PongScene : Scene {
       gameOver = true;
     }
 
-    leftPaddle->velocityY = 0.0f; // left paddle movement
+    leftPaddle->velocity.y = 0.0f; // left paddle movement
 
     if (keyPressed[0]) {
-      leftPaddle->velocityY -= paddleSpeed;
+      leftPaddle->velocity.y -= paddleSpeed;
     }
 
     if (keyPressed[1]) {
-      leftPaddle->velocityY += paddleSpeed;
+      leftPaddle->velocity.y += paddleSpeed;
     }
 
-    rightPaddle->velocityY = 0.0f; // right paddle movement
+    rightPaddle->velocity.y = 0.0f; // right paddle movement
 
     if (keyPressed[2]) {
-      rightPaddle->velocityY -= paddleSpeed;
+      rightPaddle->velocity.y -= paddleSpeed;
     }
 
     if (keyPressed[3]) {
-      rightPaddle->velocityY += paddleSpeed;
+      rightPaddle->velocity.y += paddleSpeed;
     }
 
-    if (leftPaddle->GetCenterY() <= 100.0f && leftPaddle->velocityY <= 0.0f) { // clamp left paddle movement
-      leftPaddle->velocityY = 0.0f;
-    } else if (leftPaddle->GetCenterY() >= 500.0f && leftPaddle->velocityY >= 0.0f) {
-      leftPaddle->velocityY = 0.0f;
+    if (leftPaddle->GetCenterY() <= 100.0f &&
+        leftPaddle->velocity.y <= 0.0f) { // clamp left paddle movement
+      leftPaddle->velocity.y = 0.0f;
+    } else if (leftPaddle->GetCenterY() >= 500.0f && leftPaddle->velocity.y >= 0.0f) {
+      leftPaddle->velocity.y = 0.0f;
     }
 
-    if (rightPaddle->GetCenterY() <= 100.0f && rightPaddle->velocityY <= 0.0f) { // clamp right paddle movement
-      rightPaddle->velocityY = 0.0f;
-    } else if (rightPaddle->GetCenterY() >= 500.0f && rightPaddle->velocityY >= 0.0f) {
-      rightPaddle->velocityY = 0.0f;
+    if (rightPaddle->GetCenterY() <= 100.0f &&
+        rightPaddle->velocity.y <= 0.0f) { // clamp right paddle movement
+      rightPaddle->velocity.y = 0.0f;
+    } else if (rightPaddle->GetCenterY() >= 500.0f && rightPaddle->velocity.y >= 0.0f) {
+      rightPaddle->velocity.y = 0.0f;
     }
   }
 
   void OnCollisionStay(Collision &col) override {
-    Circle *ball = static_cast<Circle *>(objects.GetValue(2));
+    Circle *const ball = static_cast<Circle *>(objects.GetValue(2));
     Object *other = nullptr;
 
     if (col.object1 == ball) {
@@ -126,12 +128,12 @@ struct PongScene : Scene {
     }
 
     if (!paddleCollidingLastUpdate && !paddleColliding) {
-      float speed = FindSqrt(FindSquare(ball->velocityX) + FindSquare(ball->velocityY));
+      const float speed = FindSqrt(FindSquare(ball->velocity.x) + FindSquare(ball->velocity.y));
 
       if (speed > 0.0f && speed < 700.0f) {
-        float newSpeed = FindMin(speed * 1.05f, 700.0f);
-        ball->velocityX *= newSpeed / speed;
-        ball->velocityY *= newSpeed / speed;
+        const float newSpeed = FindMin(speed * 1.05f, 700.0f);
+        ball->velocity.x *= newSpeed / speed;
+        ball->velocity.y *= newSpeed / speed;
       }
     }
 
@@ -145,23 +147,21 @@ struct PongScene : Scene {
 
 private:
   void LaunchBall() {
-    Circle *ball = static_cast<Circle *>(objects.GetValue(2));
+    Circle *const ball = static_cast<Circle *>(objects.GetValue(2));
 
     waitingForServe = false;
-    ball->velocityX = serveDirection * 500.0f;
-    ball->velocityY = verticalServeDirection * 100.0f;
+    ball->velocity = {serveDirection * 500.0f, verticalServeDirection * 100.0f};
     verticalServeDirection *= -1.0f;
   }
 
   void PrepareServe(float direction) {
-    Circle *ball = static_cast<Circle *>(objects.GetValue(2));
+    Circle *const ball = static_cast<Circle *>(objects.GetValue(2));
 
     waitingForServe = true;
     serveDirection = direction;
     ball->posX = 400.0f;
     ball->posY = 300.0f;
-    ball->velocityX = 0.0f;
-    ball->velocityY = 0.0f;
+    ball->velocity = {0.0f, 0.0f};
     paddleColliding = false;
     paddleCollidingLastUpdate = false;
   }
@@ -184,7 +184,7 @@ private:
     objects.AddValue(new Rect({25.0f, 200.0f}, {50.0f, 400.0f}, 0.0f));   // left paddle
     objects.AddValue(new Rect({750.0f, 200.0f}, {775.0f, 400.0f}, 0.0f)); // right paddle
 
-    objects.AddValue(new Circle(25.0f, {400.0f, 300.0f}, 1.0f, 1.0f, {500.0f, 100.0f})); // ball
+    objects.AddValue(new Circle(25.0f, {400.0f, 300.0f}));
 
     objects.AddValue(new Rect({0.0f, -50.0f}, {800.0f, 0.0f}, 0.0f));   // top boundary
     objects.AddValue(new Rect({0.0f, 600.0f}, {800.0f, 650.0f}, 0.0f)); // bottom boundary
@@ -192,7 +192,7 @@ private:
     PrepareServe(1.0f);
   }
 
-  void UpdateTitle(sf::RenderWindow &window) {
+  void UpdateTitle(sf::RenderWindow &window) const {
     sf::String title = "Pong | ";
     title += ScoreString(leftScore);
     title += " - ";
@@ -211,7 +211,7 @@ private:
     window.setTitle(title);
   }
 
-  sf::String ScoreString(int score) {
+  sf::String ScoreString(int score) const {
     char string[3];
 
     if (score >= 10) {

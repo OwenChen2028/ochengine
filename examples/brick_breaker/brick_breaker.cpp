@@ -28,18 +28,12 @@ struct BrickBreakerScene : Scene {
 
   float serveDirection;
 
-  BrickBreakerScene() {
-    paddle = nullptr;
-    ball = nullptr;
-
-    for (int i = 0; i < 40; i++) {
-      bricks[i].object = nullptr;
-    }
-
-    paddle = new Rect({325.0f, 550.0f}, {475.0f, 570.0f}, 0.0f);
+  BrickBreakerScene()
+      : paddle(new Rect({325.0f, 550.0f}, {475.0f, 570.0f}, 0.0f)),
+        ball(new Circle(10.0f, {400.0f, 535.0f})),
+        bricks{} {
     objects.AddValue(paddle);
 
-    ball = new Circle(10.0f, {400.0f, 535.0f});
     objects.AddValue(ball);
 
     objects.AddValue(new Rect({0.0f, -30.0f}, {800.0f, 20.0f}, 0.0f));
@@ -88,32 +82,30 @@ struct BrickBreakerScene : Scene {
 
       if (lives == 0) {
         gameOver = true;
-        ball->velocityX = 0.0f;
-        ball->velocityY = 0.0f;
+        ball->velocity = {0.0f, 0.0f};
       } else {
         PrepareServe();
       }
     }
 
-    paddle->velocityX = 0.0f;
+    paddle->velocity.x = 0.0f;
 
     if (leftPressed) {
-      paddle->velocityX -= 550.0f;
+      paddle->velocity.x -= 550.0f;
     }
 
     if (rightPressed) {
-      paddle->velocityX += 550.0f;
+      paddle->velocity.x += 550.0f;
     }
 
-    if (paddle->minX + paddle->velocityX * dt < 15.0f) {
-      paddle->velocityX = (15.0f - paddle->minX) / dt;
-    } else if (paddle->maxX + paddle->velocityX * dt > 785.0f) {
-      paddle->velocityX = (785.0f - paddle->maxX) / dt;
+    if (paddle->minX + paddle->velocity.x * dt < 15.0f) {
+      paddle->velocity.x = (15.0f - paddle->minX) / dt;
+    } else if (paddle->maxX + paddle->velocity.x * dt > 785.0f) {
+      paddle->velocity.x = (785.0f - paddle->maxX) / dt;
     }
 
     if (waitingForServe || gameOver) {
-      ball->velocityX = paddle->velocityX;
-      ball->velocityY = 0.0f;
+      ball->velocity = {paddle->velocity.x, 0.0f};
       ball->posX = paddle->GetCenterX();
       ball->posY = paddle->minY - ball->radius - 2.0f;
     }
@@ -134,12 +126,12 @@ struct BrickBreakerScene : Scene {
 
     if (other == paddle) {
       if (!paddleCollidingLastUpdate && !paddleColliding) {
-        ball->velocityX += paddle->velocityX * 0.2f;
+        ball->velocity.x += paddle->velocity.x * 0.2f;
 
-        if (ball->velocityX > 650.0f) {
-          ball->velocityX = 650.0f;
-        } else if (ball->velocityX < -650.0f) {
-          ball->velocityX = -650.0f;
+        if (ball->velocity.x > 650.0f) {
+          ball->velocity.x = 650.0f;
+        } else if (ball->velocity.x < -650.0f) {
+          ball->velocity.x = -650.0f;
         }
       }
 
@@ -190,15 +182,13 @@ struct BrickBreakerScene : Scene {
 private:
   void LaunchBall() {
     waitingForServe = false;
-    ball->velocityX = serveDirection * (180.0f + 20.0f * level);
-    ball->velocityY = -(400.0f + 30.0f * level);
+    ball->velocity = {serveDirection * (180.0f + 20.0f * level), -(400.0f + 30.0f * level)};
     serveDirection *= -1.0f;
   }
 
   void PrepareServe() {
     waitingForServe = true;
-    ball->velocityX = 0.0f;
-    ball->velocityY = 0.0f;
+    ball->velocity = {0.0f, 0.0f};
     ball->posX = paddle->GetCenterX();
     ball->posY = paddle->minY - ball->radius - 2.0f;
   }
@@ -220,8 +210,7 @@ private:
     paddle->maxX = 475.0f;
     paddle->minY = 550.0f;
     paddle->maxY = 570.0f;
-    paddle->velocityX = 0.0f;
-    paddle->velocityY = 0.0f;
+    paddle->velocity = {0.0f, 0.0f};
 
     SetupBricks();
     PrepareServe();
@@ -232,9 +221,9 @@ private:
 
     for (int row = 0; row < 5; row++) {
       for (int column = 0; column < 8; column++) {
-        int index = row * 8 + column;
-        float minX = 48.0f + column * 88.0f;
-        float minY = 70.0f + row * 32.0f;
+        const int index = row * 8 + column;
+        const float minX = 48.0f + column * 88.0f;
+        const float minY = 70.0f + row * 32.0f;
 
         if (bricks[index].object == nullptr) {
           bricks[index].object = new Rect({minX, minY}, {minX + 78.0f, minY + 22.0f}, 0.0f);
@@ -263,7 +252,7 @@ private:
     }
   }
 
-  sf::String ToString(int value) {
+  sf::String ToString(int value) const {
     char string[11];
     int size = 0;
 
@@ -274,7 +263,7 @@ private:
     } while (value > 0);
 
     for (int i = 0; i < size / 2; i++) {
-      char temp = string[i];
+      const char temp = string[i];
       string[i] = string[size - i - 1];
       string[size - i - 1] = temp;
     }
@@ -283,7 +272,7 @@ private:
     return string;
   }
 
-  void UpdateTitle(sf::RenderWindow &window) {
+  void UpdateTitle(sf::RenderWindow &window) const {
     sf::String title = "Brick Breaker | Score: ";
     title += ToString(score);
     title += " | Lives: ";
@@ -300,7 +289,7 @@ private:
     window.setTitle(title);
   }
 
-  void DrawRect(sf::RenderWindow &window, Rect *rect, sf::Color color) {
+  void DrawRect(sf::RenderWindow &window, const Rect *const rect, sf::Color color) const {
     sf::RectangleShape shape;
     shape.setPosition(rect->minX, rect->minY);
     shape.setSize(sf::Vector2f(rect->maxX - rect->minX, rect->maxY - rect->minY));
